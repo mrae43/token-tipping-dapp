@@ -15,19 +15,23 @@ describe("token_tipping_dapp", () => {
     const recipient = anchor.web3.Keypair.generate();
 
     // Calculate PDA
-    const [tipLedgerPda, bump] = await anchor.web3.PublicKey.findProgramAddressSync(
+    const [tipLedgerPda, bump] = anchor.web3.PublicKey.findProgramAddressSync(
       [Buffer.from("tip_ledger"), recipient.publicKey.toBuffer()],
       program.programId
     );
     // Add your test here.
     // Call initialize instruction
+    const accounts = {
+      payer: provider.wallet.publicKey,
+      recipient: recipient.publicKey,
+      tipLedger: tipLedgerPda,
+      systemProgram: anchor.web3.SystemProgram.programId,
+    };
+
     await program.methods
       .initialize(bump)
-      .accounts({
-        payer: provider.wallet.publicKey,
-        recipient: recipient.publicKey,
-      })
-      .rpc()
+      .accounts(accounts)
+      .rpc();
 
     // Fetch the tip ledger account data
     const tipLedgerAccount = await program.account.tipLedger.fetch(tipLedgerPda);
@@ -38,10 +42,10 @@ describe("token_tipping_dapp", () => {
     expect(tipLedgerAccount.tipCount == 0);
     expect(tipLedgerAccount.bump == bump);
     // createdAt is timestamp, so just check it's a reasonably recent number
-    const now = Math.floor(Date.now() / 1000);
+    const now: number = Math.floor(Date.now() / 1000);
     expect(tipLedgerAccount.createdAt.toNumber() >= (now - 60));
     expect(tipLedgerAccount.createdAt.toNumber() <= now);
-    
+
     console.log("Tip ledger initialized correctly at PDA:", tipLedgerPda.toBase58());
   });
 });

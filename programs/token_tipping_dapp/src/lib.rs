@@ -44,7 +44,8 @@ pub mod token_tipping_dapp {
         };
 
         let cpi_program: AccountInfo<'_> = ctx.accounts.token_program.to_account_info();
-        let cpi_ctx: CpiContext<'_, '_, '_, '_, TransferChecked<'_>> = CpiContext::new(cpi_program, cpi_accounts);
+        let cpi_ctx: CpiContext<'_, '_, '_, '_, TransferChecked<'_>> =
+            CpiContext::new(cpi_program, cpi_accounts);
         transfer_checked(cpi_ctx, amount, ctx.accounts.token_mint.decimals)?;
 
         // Update tip ledger
