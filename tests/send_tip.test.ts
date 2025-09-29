@@ -1,7 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { TokenTippingDapp } from "../target/types/token_tipping_dapp";
-import { createMint, createAssociatedTokenAccount, mintTo, PausableConfigLayout } from "@solana/spl-token";
+import { createMint, createAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 import { assert } from "chai";
 
 // Optional: Helper function imports
@@ -21,7 +21,9 @@ describe("send_tip", () => {
     const recipient = anchor.web3.Keypair.generate();
 
     // 2. Airdrop SOL to tipper (so tipper can pay for fees)
-    await provider.connection.requestAirdrop(tipper.publicKey, anchor.web3.LAMPORTS_PER_SOL);
+    const signature = await provider.connection.requestAirdrop(tipper.publicKey, anchor.web3.LAMPORTS_PER_SOL);
+    const { blockhash, lastValidBlockHeight } = await provider.connection.getLatestBlockhash();
+    await provider.connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight}, "confirmed");
 
     // 3. Create SPL token mint
     const mint = await createMint(
@@ -85,8 +87,8 @@ describe("send_tip", () => {
       tipper: tipper.publicKey,
       recipient: recipient.publicKey,
       tipLedger: tipLedgerPda,
-      tipperTokenAccount,
-      recipientTokenAccount,
+      tipperTokenAccount: tipperTokenAccount,
+      recipientTokenAccount: recipientTokenAccount,
       tokenMint: mint,
       tokenProgram: anchor.utils.token.TOKEN_PROGRAM_ID,
     }

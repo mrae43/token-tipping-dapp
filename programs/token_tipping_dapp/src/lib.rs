@@ -39,7 +39,7 @@ pub mod token_tipping_dapp {
         let cpi_accounts: TransferChecked<'_> = TransferChecked {
             from: ctx.accounts.tipper_token_account.to_account_info(),
             mint: ctx.accounts.token_mint.to_account_info(),
-            to: ctx.accounts.tipper.to_account_info(),
+            to: ctx.accounts.recipient_token_account.to_account_info(),
             authority: ctx.accounts.tipper.to_account_info(),
         };
 
